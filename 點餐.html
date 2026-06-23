@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>下午茶點餐系統 (雞排+麻古茶坊北部價)</title>
+    <style>
+        body { font-family: "Microsoft JhengHei", Arial, sans-serif; margin: 20px; background-color: #f4f4f4; color: #333; }
+        .container { max-width: 700px; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin: 0 auto; }
+        h1 { text-align: center; color: #d32f2f; margin-bottom: 30px; }
+        h2 { color: #d32f2f; border-bottom: 2px solid #d32f2f; padding-bottom: 8px; margin-top: 30px; font-size: 1.3em; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: bold; margin-bottom: 8px; }
+        input[type="text"], select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 1em; }
+        .radio-group { display: flex; gap: 20px; margin-top: 5px; }
+        .radio-group label { font-weight: normal; cursor: pointer; }
+        .total-box { background: #fff3e0; border: 1px solid #ffe0b2; padding: 20px; border-radius: 8px; font-size: 1.4em; font-weight: bold; color: #e65100; text-align: center; margin-top: 30px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05); }
+        button { background-color: #d32f2f; color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; width: 100%; font-size: 1.2em; font-weight: bold; transition: background 0.2s; }
+        button:hover { background-color: #b71c1c; }
+        optgroup { font-weight: bold; color: #555; background: #fff; }
+        option { font-weight: normal; color: #333; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🍗 下午茶點餐統計表 (雞排 + 麻古茶坊)</h1>
+    <form id="orderForm">
+        <!-- 基本資訊 -->
+        <h2>基本資訊</h2>
+        <div class="form-group">
+            <label for="name">姓名：</label>
+            <input type="text" id="name" required placeholder="請輸入您的姓名">
+        </div>
+        <div class="form-group">
+            <label for="ext">分機：</label>
+            <input type="text" id="ext" required placeholder="請輸入分機號碼">
+        </div>
+
+        <!-- 雞排專區 -->
+        <h2>雞排選擇 (每片 $80)</h2>
+        <div class="form-group">
+            <label for="chicken">主餐項目：</label>
+            <select id="chicken" onchange="calculateTotal()">
+                <option value="none" data-price="0">不要雞排 ($0)</option>
+                <option value="脆皮雞排" data-price="80">脆皮雞排 ($80)</option>
+                <option value="香酥雞排" data-price="80">香酥雞排 ($80)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>要不要切：</label>
+            <div class="radio-group">
+                <label><input type="radio" name="cut" value="要" checked> 要切</label>
+                <label><input type="radio" name="cut" value="不要"> 不要切</label>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="spicy">辣度選擇：</label>
+            <select id="spicy">
+                <option value="不辣">不辣</option>
+                <option value="微辣">微辣</option>
+                <option value="小辣">小辣</option>
+                <option value="中辣">中辣</option>
+                <option value="大辣">大辣</option>
+            </select>
+        </div>
+
+        <!-- 飲料專區 -->
+        <h2>麻古茶坊飲品 (完整北部菜單)</h2>
+        <div class="form-group">
+            <label for="drink">飲品品項：</label>
+            <select id="drink" onchange="calculateTotal()">
+                <option value="none" data-price="0">-- 不要飲料 --</option>
+                
+                <optgroup label="【飲中甜品 / 季節限定】">
+                    <option value="楊枝甘露2.0 (L)" data-price="90">楊枝甘露2.0 (L) - $90</option>
+                    <option value="芝芝芒果果粒 (L)" data-price="95">芝芝芒果果粒 (L) - $95</option>
+                    <option value="芒果果粒波波 (L)" data-price="90">芒果果粒波波 (L) - $90</option>
+                    <option value="翻脆芒果甘露 (L)" data-price="90">翻脆芒果甘露 (L) - $90</option>
+                    <option value="蕃茄梅蜜 (M)" data-price="75">蕃茄梅蜜 (M) - $75</option>
+                    <option value="蕃茄梅蜜 (L)" data-price="105">蕃茄梅蜜 (L) - $105</option>
+                    <option value="蕃茄梅蜜凍波 (M)" data-price="85">蕃茄梅蜜凍波 (M) - $85</option>
+                    <option value="蕃茄梅蜜凍波 (L)" data-price="115">蕃茄梅蜜凍波 (L) - $115</option>
+                    <option value="芝芝葡萄果粒 (L)" data-price="95">芝芝葡萄果粒 (L) - $95</option>
+                    <option value="葡萄果粒波波 (L)" data-price="95">葡萄果粒波波 (L) - $95</option>
+                    <option value="金絨芋泥鮮奶 (M)" data-price="80">金絨芋泥鮮奶 (M) - $80</option>
+                    <option value="芋泥波波鮮奶2.0 (M)" data-price="70">芋泥波波鮮奶2.0 (M) - $70</option>
+                    <option value="濃厚芋泥鮮奶 (M)" data-price="70">濃厚芋泥鮮奶 (M) - $70</option>
+                    <option value="酷愛草莓甘露 (L)" data-price="95">酷愛草莓甘露 (L) - $95</option>
+                    <option value="芝芝草莓果粒 (L)" data-price="95">芝芝草莓果粒 (L) - $95</option>
+                    <option value="草莓果粒波波 (L)" data-price="95">草莓果粒波波 (L) - $95</option>
+                </optgroup>
+
+                <optgroup label="【果粒茶系列】">
+                    <option value="香橙果粒茶 (L)" data-price="85">香橙果粒茶 (L) - $85</option>
+                    <option value="香橙果粒茶 (瓶)" data-price="110">香橙果粒茶 (瓶) - $110</option>
+                    <option value="柳橙果粒茶 (L)" data-price="80">柳橙果粒茶 (L) - $80</option>
+                    <option value="柳橙果粒茶 (瓶)" data-price="105">柳橙果粒茶 (瓶) - $105</option>
+                    <option value="葡萄柚果粒茶 (L)" data-price="80">葡萄柚果粒茶 (L) - $80</option>
+                    <option value="葡萄柚果粒茶 (瓶)" data-price="105">葡萄柚果粒茶 (瓶) - $105</option>
+                    <option value="葡萄柚蜜果茶 (L)" data-price="80">葡萄柚蜜果茶 (L) - $80</option>
+                    <option value="葡萄柚蜜果茶 (瓶)" data-price="105">葡萄柚蜜果茶 (瓶) - $105</option>
+                    <option value="柳橙芒果果粒茶 (L)" data-price="80">柳橙芒果果粒茶 (L) - $80</option>
+                </optgroup>
+
+                <optgroup label="【原味茶】">
+                    <option value="粉紅金萱 (L)" data-price="50">粉紅金萱 (L) - $50</option>
+                    <option value="粉紅金萱 (瓶)" data-price="65">粉紅金萱 (瓶) - $65</option>
+                    <option value="紅萱烏龍 (L)" data-price="45">紅萱烏龍 (L) - $45</option>
+                    <option value="紅萱烏龍 (瓶)" data-price="60">紅萱烏龍 (瓶) - $60</option>
+                    <option value="高山金萱茶 (L)" data-price="40">高山金萱茶 (L) - $40</option>
+                    <option value="高山金萱茶 (瓶)" data-price="55">高山金萱茶 (瓶) - $55</option>
+                    <option value="翡翠綠茶 (L)" data-price="40">翡翠綠茶 (L) - $40</option>
+                    <option value="翡翠綠茶 (瓶)" data-price="55">翡翠綠茶 (瓶) - $55</option>
+                    <option value="錫蘭紅茶 (L)" data-price="40">錫蘭紅茶 (L) - $40</option>
+                    <option value="錫蘭紅茶 (瓶)" data-price="55">錫蘭紅茶 (瓶) - $55</option>
+                    <option value="蜜桃紅茶 (L)" data-price="45">蜜桃紅茶 (L) - $45</option>
+                    <option value="蜜桃紅茶 (瓶)" data-price="60">蜜桃紅茶 (瓶) - $60</option>
+                    <option value="紅萱雙Q (L)" data-price="55">紅萱雙Q (L) - $55</option>
+                    <option value="紅萱雙Q (瓶)" data-price="70">紅萱雙Q (瓶) - $70</option>
+                    <option value="金萱雙Q (L)" data-price="50">金萱雙Q (L) - $50</option>
+                    <option value="金萱雙Q (瓶)" data-price="65">金萱雙Q (瓶) - $65</option>
+                </optgroup>
+
+                <optgroup label="【濃醇系列】">
+                    <option value="蜜桃奶茶 (L)" data-price="65">蜜桃奶茶 (L) - $65</option>
+                    <option value="蜜桃奶茶 (瓶)" data-price="95">蜜桃奶茶 (瓶) - $95</option>
+                    <option value="錫蘭奶茶 (L)" data-price="55">錫蘭奶茶 (L) - $55</option>
+                    <option value="錫蘭奶茶 (瓶)" data-price="85">錫蘭奶茶 (瓶) - $85</option>
+                    <option value="波霸奶茶 (L)" data-price="55">波霸奶茶 (L) - $55</option>
+                    <option value="波霸奶茶 (瓶)" data-price="85">波霸奶茶 (瓶) - $85</option>
+                    <option value="仙草凍奶茶 (L)" data-price="55">仙草凍奶茶 (L) - $55</option>
+                    <option value="仙草凍奶茶 (瓶)" data-price="85">仙草凍奶茶 (瓶) - $85</option>
+                    <option value="玫瑰奶茶 (L)" data-price="65">玫瑰奶茶 (L) - $65</option>
+                    <option value="玫瑰奶茶 (瓶)" data-price="95">玫瑰奶茶 (瓶) - $95</option>
+                    <option value="阿華田 (L)" data-price="60">阿華田 (L) - $60</option>
+                    <option value="阿華田 (瓶)" data-price="90">阿華田 (瓶) - $90</option>
+                </optgroup>
+
+                <optgroup label="【經典特調】">
+                    <option value="梅子冰茶 (L)" data-price="45">梅子冰茶 (L) - $45</option>
+                    <option value="梅子冰茶 (瓶)" data-price="60">梅子冰茶 (瓶) - $60</option>
+                    <option value="梅子綠茶 (L)" data-price="55">梅子綠茶 (L) - $55</option>
+                    <option value="多多綠茶 (L)" data-price="55">多多綠茶 (L) - $55</option>
+                    <option value="多多綠茶 (瓶)" data-price="85">多多綠茶 (瓶) - $85</option>
+                </optgroup>
+
+                <optgroup label="【鮮果茶飲】">
+                    <option value="柳橙檸檬香紅萱 (L)" data-price="85">柳橙檸檬香紅萱 (L) - $85</option>
+                    <option value="柳橙檸檬香紅萱 (瓶)" data-price="110">柳橙檸檬香紅萱 (瓶) - $110</option>
+                    <option value="橙香紅萱 (L)" data-price="75">橙香紅萱 (L) - $75</option>
+                    <option value="橙香紅萱 (瓶)" data-price="100">橙香紅萱 (瓶) - $100</option>
+                    <option value="桔香紅萱 (L)" data-price="75">桔香紅萱 (L) - $75</option>
+                    <option value="桔香紅萱 (瓶)" data-price="100">桔香紅萱 (瓶) - $100</option>
+                    <option value="百香雙Q果 (L)" data-price="65">百香雙Q果 (L) - $65</option>
+                    <option value="百香雙Q果 (瓶)" data-price="95">百香雙Q果 (瓶) - $95</option>
+                    <option value="百香綠茶 (L)" data-price="65">百香綠茶 (L) - $65</option>
+                    <option value="百香綠茶 (瓶)" data-price="95">百香綠茶 (瓶) - $95</option>
+                    <option value="百香多多 (L)" data-price="70">百香多多 (L) - $70</option>
+                    <option value="翡翠檸檬 (L)" data-price="70">翡翠檸檬 (L) - $70</option>
+                    <option value="翡翠檸檬 (瓶)" data-price="95">翡翠檸檬 (瓶) - $95</option>
+                    <option value="粉紅冰茶檸檬 (L)" data-price="65">粉紅冰茶檸檬 (L) - $65</option>
+                    <option value="冰萃檸檬 (L)" data-price="55">冰萃檸檬 (L) - $55</option>
+                    <option value="蜂蜜檸檬 (L)" data-price="65">蜂蜜檸檬 (L) - $65</option>
+                    <option value="柚香翡翠 (L)" data-price="70">柚香翡翠 (L) - $70</option>
+                    <option value="柚香翡翠 (瓶)" data-price="95">柚香翡翠 (瓶) - $95</option>
+                </optgroup>
+
+                <optgroup label="【芝芝系列】">
+                    <option value="芝芝金萱/翡翠/紅茶 (L)" data-price="55">芝芝金萱/翡翠/紅茶 (L) - $55</option>
+                    <option value="芝芝金萱雙Q (L)" data-price="65">芝芝金萱雙Q (L) - $65</option>
+                    <option value="芝芝蜜桃紅茶 (L)" data-price="65">芝芝蜜桃紅茶 (L) - $65</option>
+                    <option value="芝芝古意綠茶 (L)" data-price="60">芝芝古意綠茶 (L) - $60</option>
+                    <option value="芝芝錫蘭奶茶 (L)" data-price="75">芝芝錫蘭奶茶 (L) - $75</option>
+                    <option value="芝芝阿華田 (L)" data-price="80">芝芝阿華田 (L) - $80</option>
+                </optgroup>
+
+                <optgroup label="【寶石系列 (無咖啡因)】">
+                    <option value="葛萊美寶石 (L)" data-price="45">葛萊美寶石 (L) - $45</option>
+                    <option value="葛萊美寶石 (瓶)" data-price="60">葛萊美寶石 (瓶) - $60</option>
+                </optgroup>
+
+                <optgroup label="【鮮奶系列】">
+                    <option value="粉紅紅萱拿鐵 (L)" data-price="70">粉紅紅萱拿鐵 (L) - $70</option>
+                    <option value="粉紅紅萱拿鐵 (瓶)" data-price="100">粉紅紅萱拿鐵 (瓶) - $100</option>
+                    <option value="紅茶拿鐵 (L)" data-price="70">紅茶拿鐵 (L) - $70</option>
+                    <option value="紅茶拿鐵 (瓶)" data-price="100">紅茶拿鐵 (瓶) - $100</option>
+                    <option value="波霸紅茶拿鐵 (L)" data-price="70">波霸紅茶拿鐵 (L) - $70</option>
+                    <option value="波霸紅茶拿鐵 (瓶)" data-price="100">波霸紅茶拿鐵 (瓶) - $100</option>
+                    <option value="仙草凍紅茶拿鐵 (L)" data-price="70">仙草凍紅茶拿鐵 (L) - $70</option>
+                    <option value="仙草凍紅茶拿鐵 (瓶)" data-price="100">仙草凍紅茶拿鐵 (瓶) - $100</option>
+                    <option value="阿華田拿鐵 (L)" data-price="70">阿華田拿鐵 (L) - $70</option>
+                    <option value="阿華田拿鐵 (瓶)" data-price="100">阿華田拿鐵 (瓶) - $100</option>
+                    <option value="玫瑰紅茶拿鐵 (L)" data-price="75">玫瑰紅茶拿鐵 (L) - $75</option>
+                    <option value="玫瑰紅茶拿鐵 (瓶)" data-price="105">玫瑰紅茶拿鐵 (瓶) - $105</option>
+                </optgroup>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="sugar">甜度選擇 (蜂蜜類調整蜜量)：</label>
+            <select id="sugar">
+                <option value="無糖 (0%)">無糖 (0%)</option>
+                <option value="微糖 (10%)">微糖 (10%)</option>
+                <option value="三分糖 (30%)">三分糖 (30%)</option>
+                <option value="半糖 (50%)">半糖 (50%)</option>
+                <option value="八分糖 (80%)">八分糖 (80%)</option>
+                <option value="正常糖 (100%)">正常糖 (100%)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="ice">冰塊選擇：</label>
+            <select id="ice">
+                <option value="去冰">去冰</option>
+                <option value="微冰">微冰</option>
+                <option value="少冰">少冰</option>
+                <option value="正常冰">正常冰</option>
+            </select>
+        </div>
+
+        <!-- 添加口感專區 -->
+        <div class="form-group">
+            <label for="topping">添加口感 (加價配料)：</label>
+            <select id="topping" onchange="calculateTotal()">
+                <option value="無" data-price="0">不加料 ($0)</option>
+                <option value="紅萱雙Q (+$10)" data-price="10">紅萱雙Q (+$10)</option>
+                <option value="粉條 (+$10)" data-price="10">粉條 (+$10)</option>
+                <option value="波霸 (+$10)" data-price="10">波霸 (+$10)</option>
+                <option value="椰果 (+$10)" data-price="10">椰果 (+$10)</option>
+                <option value="雙Q果 (+$10)" data-price="10">雙Q果 (+$10)</option>
+                <option value="蒟蒻 (+$10)" data-price="10">蒟蒻 (+$10)</option>
+                <option value="綠茶凍 (+$10)" data-price="10">綠茶凍 (+$10)</option>
+                <option value="仙草凍 (+$10)" data-price="10">仙草凍 (+$10)</option>
+                <option value="蜜香蒟蒻 (+$10)" data-price="10">蜜香蒟蒻 (+$10)</option>
+                <option value="金絨芝芝 (+$20)" data-price="20">金絨芝芝 (+$20)</option>
+                <option value="芝芝 (+$20)" data-price="20">芝芝 (+$20)</option>
+            </select>
+        </div>
+
+        <!-- 即時計算金額 -->
+        <div class="total-box">
+            目前結算總金額：$<span id="totalPriceDisplay">0</span> 元
+        </div>
+        <br>
+        <button type="button" onclick="submitOrder()">送出點餐資料</button>
+    </form>
+</div>
+
+<script>
+    // ⚠️ 請記得替換成您在 Google Apps Script 中「管理部署」所取得的網頁應用程式網址 (Web App URL)
+    const scriptUrl = 'https://script.googleusercontent.com/macros/echo?user_content_key=AUkAhnRdGbUggfCs6onILX5a4Po8EQwJAelUYBjbQXYjCEeuvGD5QT652T5FwLFEeoPqtaLBy-L0zzWyGwbPiNLrFEoddCj82JDlq84rThm29KXupAFZ2cx0HaLh0IRbtqYwu6A6eF3dPw4j-n5nkpYmDg2vboWzihWUFAYXcn9iqoLWvFFrb4BeIgWLB_QrtOvQZnk1Tplqnq6PkGuiPIeHBYuLtl_ASDoE8HZdGBiOLHYLU14sMoStaa11fGr797d5EfSIyRDIWkh0jyvM_KKTWijLlETRug&lib=MZFpJx4pcUDus9_yuTXzljALlgcBIBhGm';
+
+    function calculateTotal() {
+        const chickenPrice = parseInt(document.getElementById('chicken').selectedOptions[0].getAttribute('data-price')) || 0;
+        const drinkPrice = parseInt(document.getElementById('drink').selectedOptions[0].getAttribute('data-price')) || 0;
+        const toppingPrice = parseInt(document.getElementById('topping').selectedOptions[0].getAttribute('data-price')) || 0;
+        
+        const total = chickenPrice + drinkPrice + toppingPrice;
+        document.getElementById('totalPriceDisplay').innerText = total;
+        return total;
+    }
+
+    function submitOrder() {
+        const name = document.getElementById('name').value.trim();
+        const ext = document.getElementById('ext').value.trim();
+        
+        if (!name || !ext) {
+            alert('錯誤：請輸入您的姓名與分機號碼！');
+            return;
+        }
+
+        const formData = {
+            name: name,
+            ext: ext,
+            chicken: document.getElementById('chicken').value,
+            cut: document.querySelector('input[name="cut"]:checked').value,
+            spicy: document.getElementById('spicy').value,
+            drink: document.getElementById('drink').value,
+            sugar: document.getElementById('sugar').value,
+            ice: document.getElementById('ice').value,
+            topping: document.getElementById('topping').value,
+            totalPrice: calculateTotal()
+        };
+
+        // 透過 POST 傳送 JSON 資料至後端試算表
+        fetch(scriptUrl, {
+            method: 'POST',
+            body: JSON.stringify(formData)
+        })
+        .then(response => {
+            alert('恭喜您，點餐成功！資料已即時寫入後端統計表。');
+            document.getElementById('orderForm').reset();
+            calculateTotal(); // 重設總金額顯示為 0
+        })
+        .catch(error => {
+            console.error('Error!', error.message);
+            alert('送出失敗，請確認是否已正確貼上後端 Apps Script 的網址。');
+        });
+    }
+</script>
+
+</body>
+</html>
